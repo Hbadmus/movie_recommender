@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
+\title{Movie Recommender with Matrix Factorization\\Iteration 3: Coding and Checking Our Results}
+\author{Hakim Badmus \and Doyin Okwesa}
+\date{November 2026}
+\begin{document}\maketitle
+\section{Goal and connection to Iteration 2}
+For Iteration 3, we took the ALS method we explained in Iteration 2 and wrote the code for it. The main goal is to predict missing movie ratings using the ratings we already know. We kept the same objective function:
+\[J(U,V)=\sum_{(u,i)\in\Omega}(r_{ui}-u_u^Tv_i)^2+\lambda(\|U\|_F^2+\|V\|_F^2).\]
+When we update one user, we solve $(V_u^TV_u+\lambda I)u_u=V_u^Tr_u$. We do the same thing for movies, but switch the user and movie matrices. We wrote our own Gaussian elimination function instead of using \texttt{numpy.linalg.solve}. to do the actual calculations. We only use the NumPy solver to check our answers. For the real dataset, we also subtract the average training rating first and add it back when predicting, just like we planned in Iteration 2.
+\section{Iteration 3 -- Math Questions}
+\subsection*{Q1: A 3 by 3 worked example}
+We used the small rating matrix below. The question marks mean that the rating is missing; zeros in the Python array are only placeholders and are excluded by the mask.
+\[R=\begin{pmatrix}5&4&?\\4&?&2\\?&3&1\end{pmatrix},\quad M=\begin{pmatrix}1&1&0\\1&0&1\\0&1&1\end{pmatrix}.\]
+We used $k=1$, $\lambda=1$, and starting movie vectors $V^{(0)}=(1,2,1)^T$. For the first user, $A=1^2+2^2+1=6$ and $b=1(5)+2(4)=13$, so $u_1=13/6=2.166667$. We repeated the same update for each user and movie using only known entries. The objective decreased from $77.000000$ to $19.291341$ after one full sweep. The missing ratings were estimated as $1.7598$, $3.4488$, and $2.2665$. We checked the first user update using exact fractions and NumPy's solver; both agreed.
+\subsection*{Q2: Gaussian elimination check}
+We wrote \texttt{my\_gauss\_solve} to solve the equations ourselves. It chooses a pivot, eliminates the entries below it, and then works backward to find the answer. For the first user, $6u=13$, so $u=13/6$ exactly. We compared our answer with \texttt{numpy.linalg.solve}. The displayed maximum difference was $0.00$ for this example. The user update in the rank-3 simulation also matched at the precision we printed.
+\subsection*{Q3: Mean-filled truncated SVD}
+For comparison, we tried a simpler SVD method. We filled missing entries with the average observed rating and kept the first $k$ singular components. The problem is that SVD also tries to fit the values we filled in, even though they are not real ratings. On the simulation, the hidden-entry RMSE is $1.39924$ for mean-filled SVD versus $0.13611$ for ALS. We used the same simulated ratings and $k=3$ for both methods. ALS worked much better on the hidden entries.
+\subsection*{Q4: Train/test RMSE}
+\[\mathrm{RMSE}=\sqrt{\frac{1}{|T|}\sum_{(u,i)\in T}(r_{ui}-\widehat r_{ui})^2}.\]
+We ran the model on MovieLens 100K using \texttt{u1.base} (80,000 ratings) and \texttt{u1.test} (20,000 ratings). There were 943 users and 1,682 movies across the split. We subtracted the training mean $\mu=3.52835$ before ALS, then added it back to the predictions and clipped them to 1--5 stars. The movie-mean baseline RMSE was $1.033411$.
+\begin{center}\begin{tabular}{rrr}\toprule $k$ & $\lambda$ & Test RMSE\\\midrule
+2&0.1&0.981469\\2&1&0.962975\\2&10&0.983731\\
+5&0.1&1.007631\\5&1&0.966628\\5&10&\textbf{0.959524}\\
+10&0.1&1.142073\\10&1&1.046834\\10&10&0.964898\\
+20&0.1&1.287781\\20&1&1.139482\\20&10&0.973112\\\bottomrule\end{tabular}\end{center}
+The best setting was $k=5$ and $\lambda=10$, with an RMSE of $0.959524$, about 7.2\% lower than the movie-average baseline. The larger models did not always do better: with weak regularization, they seemed to fit the training data too closely and performed worse on test ratings.
+\begin{center}\includegraphics[width=.72\linewidth]{real_grid.png}\end{center}
+\subsection*{Q5: Objective convergence}
+Our \texttt{my\_objective} function adds the squared errors for known ratings and the regularization term. Since each ALS step finds the best update while the other matrix stays fixed, the objective should not go up. On the rank-3 simulation, $J$ fell from $7044.379$ to $548.315$ over 50 sweeps; it did not increase at any step.
+\begin{center}\includegraphics[width=.72\linewidth]{objective.png}\end{center}
+\section{Simulation verification}
+We tested our code on a $100\times80$ rank-3 matrix, so we already knew the underlying answer. Like Iteration 2, we added random noise with standard deviation $0.1$ and kept about 30\% of the ratings. We used $k=3$, $\lambda=1$, 50 sweeps, and seed 0. This gave us 2,281 observed ratings. The Iteration 2 reported ALS RMSE was $0.147$; our new independently coded implementation obtains $0.13611$. The results are not exactly the same, which could be because of the order of the random draws or the starting values. Both errors are below the assignment's $0.3$ limit.
+\begin{center}\begin{tabular}{llll}\toprule
+Data & Quantity & Compared with & Result \\\midrule
+Small example & first user update & exact $13/6$ & matches \\
+Simulation & user update & NumPy solve & max diff $0$ (displayed) \\
+Simulation & hidden RMSE & true rank-3 matrix & $0.13611$ \\
+Simulation & SVD hidden RMSE & true rank-3 matrix & $1.39924$ \\
+Simulation & objective & previous sweep & never increased \\
+Real MovieLens & test RMSE & movie mean baseline & $0.95952$ vs $1.03341$ \\\bottomrule\end{tabular}\end{center}
+\section{Sample size and stress test}
+We also wanted to see whether having more data would improve our predictions. For $30\times24$, $60\times48$, $100\times80$, and $150\times120$ matrices with 30\% of entries observed, the hidden RMSE values were $0.64941$, $0.26623$, $0.13611$, and $0.07800$. The errors became smaller as the matrices got larger, which suggests that more observed ratings help ALS estimate the hidden factors.
+\begin{center}\includegraphics[width=.68\linewidth]{sample_sizes.png}\end{center}
+For our stress test, we changed how many ratings were visible. At 5\%, 10\%, 30\%, 50\%, and 70\% observed, RMSE was $1.52848$, $0.66876$, $0.13611$, $0.06466$, and $0.04508$. When only 5\% of the entries were available, the predictions were much worse. This shows that ALS struggles when there is not enough information about users and movies.
+\begin{center}\includegraphics[width=.68\linewidth]{stress.png}\end{center}
+\section{Checking the assumptions}
+\begin{itemize}
+\item A1 (low rank): We tested $k=2,5,10,20$. Test RMSE was lowest at $k=5$, so using more factors did not automatically improve our predictions.
+\item A2 (missing at random): The simulation selects entries at random, but MovieLens users choose what to rate. On the best model, popular movies had RMSE $0.929123$ across 18,280 test ratings, compared with $1.237294$ across 1,720 ratings for less popular movies. This difference suggests movie popularity matters; it does not prove ratings are missing at random.
+\item A3 (noise): The simulation used independent normal noise with standard deviation 0.1. On the real test set, the best model's residuals had mean $-0.035756$ and standard deviation $0.958857$. Different error levels across movie popularity groups suggest equal error variance is questionable.
+\item A4 ($\lambda>0$): Every setting used positive regularization, so the normal-equation matrices are positive definite. All 12 objective histories were non-increasing.
+\item A5 (training coverage): No users were missing from training, but 32 movies had no training ratings. Those movies cannot have a learned movie factor from their own ratings, which is a cold-start limitation.
+\item A6 (bias): We centered the observed training ratings around $\mu=3.52835$ and added it back to predictions. This avoids making all ratings start near zero, although we did not fit separate user and movie bias terms.
+\end{itemize}
+\section{Contributions and project management}
+Before submitting, our group still needs to confirm the new project leader and record who worked on and checked each part. We also need to update the Excel plan and submit our GitHub and Overleaf links. The code, simulation results, and MovieLens results are now included. The new project leader and contribution checks still need to be confirmed by our group.
+\end{document}

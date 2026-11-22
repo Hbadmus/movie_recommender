@@ -1,0 +1,19 @@
+Train 80000 test 20000 users 943 movies 1682 mean 3.528350
+Cold users 0 cold movies 32
+Movie-mean baseline RMSE 1.033411
+k= 2 lambda= 0.1 RMSE=0.981469 monotone=True
+k= 2 lambda= 1.0 RMSE=0.962975 monotone=True
+k= 2 lambda=10.0 RMSE=0.983731 monotone=True
+k= 5 lambda= 0.1 RMSE=1.007631 monotone=True
+k= 5 lambda= 1.0 RMSE=0.966628 monotone=True
+k= 5 lambda=10.0 RMSE=0.959524 monotone=True
+k=10 lambda= 0.1 RMSE=1.142073 monotone=True
+k=10 lambda= 1.0 RMSE=1.046834 monotone=True
+k=10 lambda=10.0 RMSE=0.964898 monotone=True
+k=20 lambda= 0.1 RMSE=1.287781 monotone=True
+k=20 lambda= 1.0 RMSE=1.139482 monotone=True
+k=20 lambda=10.0 RMSE=0.973112 monotone=True
+BEST (5, 10.0, 0.9595236575732412, True)
+Residual mean -0.035756 std 0.958857
+popular n 18280 RMSE 0.9291230712118843
+less_popular n 1720 RMSE 1.2372943126685747
