@@ -69,6 +69,6 @@ description and the simulation check.
 | T9 | Algorithm as math | Hakim | Doyin | done |
 | T10 | Data loading and description | Hakim | Doyin | done |
 | T11 | Simulation check | Hakim | Doyin | done |
-| T12 | Excel project plan | Hakim | Doyin | to do |
+| T12 | Excel project plan | Hakim | Doyin | done |
 
 "*" used Claude for formatting, cleaning up and debugging
