@@ -1,0 +1,10 @@
+Top 5 recommendations for user 1
+Training ratings: 135
+1. Movie ID 408 — 4.924 stars
+2. Movie ID 12 — 4.917 stars
+3. Movie ID 483 — 4.913 stars
+4. Movie ID 302 — 4.811 stars
+5. Movie ID 100 — 4.784 stars
+Precision@5: 0.227632; Recall@5: 0.046453; evaluated users: 456
+Relevant = held-out rating >= 4; full eligible catalog ranked; unknown relevance counted as no hit.
+Test RMSE: 0.959524

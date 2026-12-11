@@ -1,0 +1,92 @@
+
+STEP 1: Rating matrix
+R =
+[[5. 4. 0.]
+ [4. 0. 2.]
+ [0. 3. 1.]]
+
+Mask =
+[[1 1 0]
+ [1 0 1]
+ [0 1 1]]
+
+STEP 2: Initial movie vectors
+V =
+[[1.]
+ [2.]
+ [1.]]
+
+STEP 3: User updates
+
+User 1
+A = [[6.]]
+b = [13.]
+u = [2.16666667]
+
+User 2
+A = [[3.]]
+b = [6.]
+u = [2.]
+
+User 3
+A = [[6.]]
+b = [7.]
+u = [1.16666667]
+
+Updated user matrix U =
+[[2.16666667]
+ [2.        ]
+ [1.16666667]]
+
+STEP 4: Movie updates
+
+Movie 1
+A = [[9.69444444]]
+b = [18.83333333]
+v = [1.94269341]
+
+Movie 2
+A = [[7.05555556]]
+b = [12.16666667]
+v = [1.72440945]
+
+Movie 3
+A = [[6.36111111]]
+b = [5.16666667]
+v = [0.81222707]
+
+Updated movie matrix V =
+[[1.94269341]
+ [1.72440945]
+ [0.81222707]]
+
+STEP 5: Objective function
+Initial J = 77.0
+Final J = 19.291341494564023
+
+STEP 6: Gaussian elimination verification
+Gaussian vs NumPy solve          max|diff|=0.000e+00 rel=0.000e+00
+
+STEP 7: Exact fraction
+Numerator = 13
+Denominator = 6
+First user exact fraction = 13/6
+Decimal = 2.1666666666666665
+
+STEP 8: Predicted rating matrix
+Predicted matrix =
+[[4.2092 3.7362 1.7598]
+ [3.8854 3.4488 1.6245]
+ [2.2665 2.0118 0.9476]]
+
+Predictions for missing ratings:
+User 1, Movie 3: 1.7598
+User 2, Movie 2: 3.4488
+User 3, Movie 1: 2.2665
+
+STEP 9: Final verification
+Initial objective: 77.0
+Final objective: 19.291341
+Objective decreased: True
+
+Small example completed successfully!

@@ -1,0 +1,14 @@
+J initial/final 7044.379006614013 548.3147058417505
+monotonic True
+hidden ALS RMSE 0.1361058249298511
+hidden mean-filled SVD RMSE 1.3992402347951116
+user update vs numpy.solve       max|diff|=0.000e+00 rel=0.000e+00
+frac=0.05, observed=417, hidden RMSE=1.52848, monotone=True
+frac=0.10, observed=815, hidden RMSE=0.66876, monotone=True
+frac=0.30, observed=2281, hidden RMSE=0.13611, monotone=True
+frac=0.50, observed=3949, hidden RMSE=0.06466, monotone=True
+frac=0.70, observed=5585, hidden RMSE=0.04508, monotone=True
+size 30 24 RMSE 0.6494111932084092
+size 60 48 RMSE 0.2662327751713975
+size 100 80 RMSE 0.1361058249298511
+size 150 120 RMSE 0.07800488945080322
